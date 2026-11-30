@@ -570,3 +570,7 @@ node --env-file=.env --import tsx --test test/e2e.test.ts
 ```
 
 Test đầu cuối có thể phát sinh chi phí gọi model.
+
+## Ảnh dashboard
+
+<img width="1891" height="922" alt="image" src="https://github.com/user-attachments/assets/00791520-be9d-47e1-b823-7d235e29e245" />
