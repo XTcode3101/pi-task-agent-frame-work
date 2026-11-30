@@ -1,0 +1,23 @@
+{
+  "tools": [
+    "read",
+    "grep",
+    "find",
+    "ls"
+  ],
+  "extensions": [],
+  "mcp": {
+    "mcpServers": {
+      "my-server": {
+        "url": "http://localhost:3000/mcp"
+      }
+    }
+  },
+  "logging": {
+    "enabled": false,
+    "retentionDays": 14
+  },
+  "timeoutMs": 120000,
+  "maxConcurrentRuns": 2,
+  "model": "crewroute/sonnet"
+}
