@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pi-agent-framework · Quản trị</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+      color: #182631;
+      background: #f1f5f6;
+      --accent: #08665b;
+      --muted: #4a626e;
+      --line: #cad9dc;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    header { background: #102c34; color: white; }
+    .container { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+    .masthead { padding-block: 2rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; align-items: end; }
+    main { padding-block: 1.5rem 3rem; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.9rem, 4vw, 2.75rem); line-height: 1.15; }
+    h2 { font-size: 1.2rem; }
+    .product { color: #a5e2d8; margin-bottom: .25rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 1rem; }
+    section { background: white; border: 1px solid var(--line); border-radius: .75rem; padding: 1rem 1.15rem; min-width: 0; }
+    section > * + * { margin-top: .75rem; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+    .row > label { margin: 0; }
+    .file-row { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: start; margin-block: .75rem; }
+    .file-row textarea { grid-column: 1 / -1; }
+    label { display: block; font-weight: 600; }
+    input, button, select, textarea { font: inherit; }
+    input, select, textarea { border: 1px solid var(--line); border-radius: .35rem; padding: .45rem .55rem; color: #182631; background: #fbfdfd; }
+    input[type="password"] { min-width: 0; width: min(16rem, 100%); }
+    input[type="number"] { width: 6rem; }
+    input[type="checkbox"] { accent-color: var(--accent); }
+    input[type="file"], select, textarea { width: 100%; }
+    textarea, pre { font: .9rem/1.55 Consolas, monospace; }
+    textarea { display: block; min-height: 7rem; resize: vertical; }
+    button { border: 1px solid var(--line); border-radius: .35rem; background: white; color: #173c45; cursor: pointer; padding: .4rem .75rem; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: white; font-weight: 600; }
+    button:disabled { cursor: default; opacity: .6; }
+    :focus-visible { outline: 2px solid #1c8a7c; outline-offset: 2px; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    a { color: var(--accent); }
+    .muted { color: var(--muted); }
+    .danger { color: #a12528; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: 1rem; }
+    .toolbar ul { margin: 0; }
+    .testing { margin-top: 1rem; }
+    .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .4rem; }
+    pre { background: #eaf2f2; border-radius: .35rem; padding: .7rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #logs { padding-inline-start: 1.25rem; overflow-wrap: anywhere; }
+    #logs li + li { margin-top: .4rem; }
+  </style>
+  <script type="module" src="/admin/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container masthead">
+      <div><p class="product">pi-agent-framework</p><h1>Quản trị agent</h1></div>
+      <form id="connect" autocomplete="off">
+        <label for="token">ADMIN_TOKEN</label>
+        <div class="row">
+          <input id="token" type="password" required autocomplete="off" spellcheck="false">
+          <button type="submit">Kết nối</button>
+        </div>
+      </form>
+    </div>
+  </header>
+  <main class="container">
+    <div class="toolbar">
+      <button form="settings" id="save" class="primary" disabled>Lưu cấu hình</button>
+      <p id="status" role="status">Nhập ADMIN_TOKEN để tải cấu hình.</p>
+      <ul id="errors" class="danger" aria-live="polite" hidden></ul>
+    </div>
+    <div id="workspace" hidden>
+      <form id="settings">
+        <fieldset id="fields">
+          <div class="grid">
+            <section>
+              <h2>Prompt</h2>
+              <div id="prompts"></div>
+              <button type="button" data-add="prompts">Thêm prompt</button>
+            </section>
+            <section>
+              <h2>Model</h2>
+              <label for="models">models.json</label>
+              <textarea id="models" spellcheck="false" aria-describedby="model-help key-warning"></textarea>
+              <input type="file" id="model-file" accept=".json,application/json" aria-label="Tải lên models.json">
+              <p id="model-help" class="muted">Để trống để dùng cấu hình mặc định. Giá trị <code>***</code> giữ khóa đã lưu.</p>
+              <p id="key-warning" class="danger" role="status" hidden>Dùng biến môi trường như <code>$MODEL_API_KEY</code> thay cho khóa viết trực tiếp.</p>
+              <label for="model">Model sử dụng</label>
+              <select id="model"></select>
+            </section>
+            <section>
+              <h2>Skills</h2>
+              <div id="skills"></div>
+              <button type="button" data-add="skills">Thêm skill</button>
+            </section>
+            <section>
+              <h2>Công cụ tích hợp</h2>
+              <div id="tools" class="tools"></div>
+              <p class="danger"><code>bash</code> chạy lệnh. <code>write</code> và <code>edit</code> sửa tệp.</p>
+            </section>
+            <section>
+              <h2>MCP</h2>
+              <label for="mcp">Cấu hình MCP (JSON)</label>
+              <textarea id="mcp" spellcheck="false"></textarea>
+            </section>
+            <section>
+              <h2>Hooks</h2>
+              <p class="muted" id="hooks-locked" hidden>Bật ALLOW_EXTENSION_CODE để chỉnh và chạy hook.</p>
+              <fieldset id="hook-fields">
+                <div id="hooks"></div>
+                <button type="button" data-add="hooks">Thêm hook</button>
+              </fieldset>
+            </section>
+            <section>
+              <h2>Output schema</h2>
+              <label for="schema">JSON Schema (tùy chọn)</label>
+              <textarea id="schema" spellcheck="false"></textarea>
+            </section>
+            <section>
+              <h2>Logging</h2>
+              <label><input id="logging" type="checkbox"> Ghi log cho các lần chạy</label>
+              <div class="row">
+                <label for="retention">Số ngày giữ log</label>
+                <input id="retention" type="number" min="1" step="1" required>
+              </div>
+            </section>
+          </div>
+        </fieldset>
+      </form>
+      <div class="grid testing">
+        <section>
+          <h2>Chạy thử</h2>
+          <form id="trial">
+            <label for="task">Nhiệm vụ</label>
+            <textarea id="task" required></textarea>
+            <button id="run" class="primary" type="submit">Chạy với cấu hình đã lưu</button>
+          </form>
+          <pre id="outcome" role="status" hidden></pre>
+        </section>
+        <section>
+          <div class="row"><h2>Nhật ký</h2><button id="refresh-logs" type="button">Làm mới</button></div>
+          <p id="log-status" class="muted" role="status"></p>
+          <ul id="logs"></ul>
+          <pre id="log-content" hidden></pre>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
